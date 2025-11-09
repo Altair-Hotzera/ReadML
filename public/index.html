@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>README Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .left-panel {
+            width: 40%;
+            padding: 30px;
+            background-color: #f5f5f5;
+            overflow-y: auto;
+        }
+
+        .right-panel {
+            width: 60%;
+            padding: 40px;
+            background-color: #000000;
+            overflow-y: auto;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 24px;
+        }
+
+        .left-panel h2 {
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .dynamic-field {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .dynamic-field input {
+            margin-bottom: 10px;
+        }
+
+        .image-item {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            position: relative;
+        }
+
+        .image-item input {
+            margin-bottom: 10px;
+        }
+
+        .remove-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .remove-btn:hover {
+            background-color: #c82333;
+        }
+
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .add-btn:hover {
+            background-color: #218838;
+        }
+
+        #readme-output {
+            background-color: #000000;
+            padding: 0;
+            min-height: calc(100vh - 140px);
+            color: #ffffff;
+        }
+
+        #readme-output h1 {
+            border-bottom: 2px solid #ffffff;
+            padding-bottom: 10px;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        #readme-output h2 {
+            border-bottom: 1px solid #444;
+            padding-bottom: 8px;
+            margin-top: 30px;
+            color: #ffffff;
+        }
+
+        #readme-output h3 {
+            margin-top: 20px;
+            color: #ffffff;
+        }
+
+        #readme-output p {
+            color: #ffffff;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        #readme-output code {
+            background-color: #1a1a1a;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+        }
+
+        #readme-output pre {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid #333;
+        }
+
+        #readme-output pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #00ff00;
+        }
+
+        #readme-output ul, #readme-output ol {
+            margin-left: 20px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        #readme-output li {
+            margin-bottom: 5px;
+            color: #ffffff;
+        }
+
+        #readme-output blockquote {
+            border-left: 4px solid #ffffff;
+            padding-left: 15px;
+            color: #cccccc;
+            margin: 15px 0;
+        }
+
+        #readme-output img {
+            max-width: 100%;
+            height: auto;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        #readme-output a {
+            color: #4da6ff;
+            text-decoration: none;
+        }
+
+        #readme-output a:hover {
+            text-decoration: underline;
+        }
+
+        #readme-output table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        #readme-output table th,
+        #readme-output table td {
+            border: 1px solid #444;
+            padding: 8px;
+            text-align: left;
+            color: #ffffff;
+        }
+
+        #readme-output table th {
+            background-color: #1a1a1a;
+        }
+
+        #readme-output strong {
+            color: #ffffff;
+        }
+
+        #readme-output em {
+            color: #cccccc;
+        }
+
+        #readme-output hr {
+            border: 0;
+            height: 1px;
+            background-color: #444;
+            margin: 20px 0;
+        }
+
+        .status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .status.generating {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .copy-button {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: #ffffff;
+            color: #000000;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .copy-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .copy-button:disabled {
+            background-color: #444444;
+            color: #888888;
+            cursor: not-allowed;
+        }
+
+        .field-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <h1>📝 README Generator</h1>
+
+            <div class="form-group">
+                <label for="name">Project Name *</label>
+                <input type="text" id="name" placeholder="My Awesome Project">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Project Description *</label>
+                <textarea id="description" placeholder="A comprehensive description of what your project does..."></textarea>
+            </div>
+
+            <h2>Additional Fields</h2>
+            <div id="dynamic-fields-container">
+                <!-- Dynamic fields will be added here -->
+            </div>
+            <button class="add-btn" onclick="addField()">+ Add Field</button>
+
+            <h2>Images</h2>
+            <div id="images-container">
+                <!-- Image fields will be added here -->
+            </div>
+            <button class="add-btn" onclick="addImage()">+ Add Image</button>
+
+            <div id="status"></div>
+        </div>
+
+        <div class="right-panel">
+            <div id="readme-output">Your README will appear here as you type...</div>
+            <button class="copy-button" id="copyButton" disabled>Copy Markdown</button>
+        </div>
+    </div>
+
+    <script>
+        let debounceTimer;
+        let fieldCount = 0;
+        let imageCount = 0;
+
+        const nameInput = document.getElementById('name');
+        const descriptionInput = document.getElementById('description');
+        const readmeOutput = document.getElementById('readme-output');
+        const statusDiv = document.getElementById('status');
+        const copyButton = document.getElementById('copyButton');
+
+        // Add event listeners to main inputs
+        nameInput.addEventListener('input', handleInput);
+        descriptionInput.addEventListener('input', handleInput);
+
+        copyButton.addEventListener('click', copyToClipboard);
+
+        // Initialize with 8 default fields
+        const defaultFields = [
+            'Technologies Used',
+            'Features',
+            'Installation',
+            'Usage',
+            'Prerequisites',
+            'Dependencies',
+            'License',
+            'Contributing'
+        ];
+
+        defaultFields.forEach(fieldName => {
+            addField(fieldName);
+        });
+
+        function addField(defaultName = '') {
+            fieldCount++;
+            const container = document.getElementById('dynamic-fields-container');
+            const fieldDiv = document.createElement('div');
+            fieldDiv.className = 'dynamic-field';
+            fieldDiv.id = `field-${fieldCount}`;
+            
+            fieldDiv.innerHTML = `
+                <div class="field-label">Field Name</div>
+                <input type="text" class="field-name" placeholder="e.g., Technologies Used" value="${defaultName}">
+                <div class="field-label">Field Value</div>
+                <input type="text" class="field-value" placeholder="e.g., React, Node.js, MongoDB">
+                <button class="remove-btn" onclick="removeField(${fieldCount})">Remove</button>
+            `;
+            
+            container.appendChild(fieldDiv);
+
+            // Add event listeners to new inputs
+            fieldDiv.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', handleInput);
+            });
+        }
+
+        function removeField(id) {
+            const field = document.getElementById(`field-${id}`);
+            if (field) {
+                field.remove();
+                handleInput();
+            }
+        }
+
+       // Replace the addImage function with this:
+
+function addImage() {
+    imageCount++;
+    const container = document.getElementById('images-container');
+    const imageDiv = document.createElement('div');
+    imageDiv.className = 'image-item';
+    imageDiv.id = `image-${imageCount}`;
+    
+    imageDiv.innerHTML = `
+        <div class="field-label">Upload Image or Enter URL</div>
+        <input type="file" class="image-file" accept="image/*">
+        <div class="field-label" style="margin-top: 10px;">OR Image URL</div>
+        <input type="url" class="image-url" placeholder="https://example.com/image.png">
+        <div class="field-label" style="margin-top: 10px;">Image Caption/Description</div>
+        <input type="text" class="image-caption" placeholder="Screenshot of the main dashboard">
+        <button class="remove-btn" onclick="removeImage(${imageCount})">Remove</button>
+    `;
+    
+    container.appendChild(imageDiv);
+
+    // Add event listeners to new inputs
+    imageDiv.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', handleInput);
+    });
+
+    // Handle file upload
+    const fileInput = imageDiv.querySelector('.image-file');
+fileInput.addEventListener('change', function(e) {
+    if (e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
+        
+        // Check if file size is reasonable (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Image size should be less than 5MB');
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const urlInput = imageDiv.querySelector('.image-url');
+            urlInput.value = event.target.result; // Base64 data URL
+            handleInput();
+        };
+        reader.onerror = function(error) {
+            console.error('Error reading file:', error);
+            alert('Failed to read image file');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+}
+
+        function removeImage(id) {
+            const image = document.getElementById(`image-${id}`);
+            if (image) {
+                image.remove();
+                handleInput();
+            }
+        }
+
+        function handleInput() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                generateReadme();
+            }, 1500); // Wait 1.5 seconds after user stops typing
+        }
+
+        async function generateReadme() {
+            const name = nameInput.value.trim();
+            const description = descriptionInput.value.trim();
+
+            // Collect all dynamic fields
+            const fields = [];
+            document.querySelectorAll('.dynamic-field').forEach(fieldDiv => {
+                const fieldName = fieldDiv.querySelector('.field-name').value.trim();
+                const fieldValue = fieldDiv.querySelector('.field-value').value.trim();
+                if (fieldName || fieldValue) {
+                    fields.push({ name: fieldName, value: fieldValue });
+                }
+            });
+
+            // Collect all images
+           const images = [];
+document.querySelectorAll('.image-item').forEach(imageDiv => {
+    const urlInput = imageDiv.querySelector('.image-url');
+    const url = urlInput ? urlInput.value.trim() : '';
+    const caption = imageDiv.querySelector('.image-caption').value.trim();
+    if (url) {
+        images.push({ url, caption });
+    }
+});
+
+            // Check if we have at least some input
+            if (!name && !description && fields.length === 0 && images.length === 0) {
+                readmeOutput.innerHTML = 'Your README will appear here as you type...';
+                copyButton.disabled = true;
+                statusDiv.textContent = '';
+                statusDiv.className = 'status';
+                return;
+            }
+
+            showStatus('Generating README...', 'generating');
+
+            try {
+                const response = await fetch('http://localhost:3000/api/generate-readme', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name,
+                        description,
+                        fields,
+                        images
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Failed to generate README');
+                }
+
+                // Store the raw markdown for copying
+                window.currentMarkdown = data.readme;
+
+                // Render the markdown to HTML
+                readmeOutput.innerHTML = marked.parse(data.readme);
+                copyButton.disabled = false;
+                showStatus('README generated successfully!', 'success');
+
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+                readmeOutput.innerHTML = '<p style="color: #721c24;">Error generating README. Please check if the server is running.</p>';
+                copyButton.disabled = true;
+            }
+        }
+
+        function showStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        function copyToClipboard() {
+            const text = window.currentMarkdown || '';
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = copyButton.textContent;
+                copyButton.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyButton.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                showStatus('Failed to copy to clipboard', 'error');
+            });
+        }
+    </script>
+</body>
+</html>
